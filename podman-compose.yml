@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: unifiedapi
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:pass@db:5432/unifiedapi
+      QUEUE_BACKEND: memory
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      BASE_URL: http://localhost:8000
+    depends_on:
+      - db
+volumes:
+  pgdata:
