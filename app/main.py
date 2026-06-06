@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI):
     yield
     if consumer_task:
         consumer_task.cancel()
+        await asyncio.gather(consumer_task, return_exceptions=True)
 
 
 def create_v1_router() -> APIRouter:

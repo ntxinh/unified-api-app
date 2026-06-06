@@ -16,7 +16,7 @@ async def forward_webhook(message: dict, session: AsyncSession) -> None:
     so the queue layer retries (ASB abandon/redeliver; memory consumer logs)."""
     connection = await session.get(Connection, uuid.UUID(message["connection_id"]))
     if connection is None:
-        log.warning("forward_skipped_missing_connection", **message)
+        log.warning("forward_skipped_missing_connection", connection_id=message.get("connection_id"))
         return
     app = await session.get(App, connection.app_id)
     if app is None or not app.webhook_url:
