@@ -4,8 +4,10 @@ from app.shared.logging import configure_logging
 
 
 def create_v1_router() -> APIRouter:
+    from app.features.apps.register_app.endpoint import router as register_app_router
+
     router = APIRouter(prefix="/v1")
-    # Slice routers are included here as they are built (later tasks).
+    router.include_router(register_app_router)
     return router
 
 
