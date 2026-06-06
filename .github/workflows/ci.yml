@@ -27,7 +27,6 @@ jobs:
           python-version: "3.14"
       - run: uv sync
       - run: uv run ruff check .
-        continue-on-error: true
       - run: uv run pytest -v
         env:
           DATABASE_URL: postgresql+asyncpg://user:pass@localhost:5432/unifiedapi

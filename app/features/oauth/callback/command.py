@@ -28,8 +28,8 @@ class CallbackResult:
 async def handle_oauth_callback(cmd: OAuthCallbackCommand, deps: Deps) -> CallbackResult:
     try:
         data = verify_state(deps.settings.state_secret, cmd.state)
-    except (BadSignature, SignatureExpired):
-        raise HTTPException(status_code=400, detail="Invalid or expired state")
+    except (BadSignature, SignatureExpired) as exc:
+        raise HTTPException(status_code=400, detail="Invalid or expired state") from exc
 
     app = await deps.session.get(App, uuid.UUID(data["app_id"]))
     if app is None or not app.is_active:

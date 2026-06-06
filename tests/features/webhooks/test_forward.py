@@ -1,3 +1,4 @@
+import httpx
 import pytest
 import respx
 from httpx import Response
@@ -31,7 +32,7 @@ async def test_forward_posts_to_app_webhook_url(session):
 async def test_forward_raises_on_non_2xx(session):
     app, _, conn = await make_connection(session)
     respx.post("https://client.example.com/hooks").mock(return_value=Response(500))
-    with pytest.raises(Exception):
+    with pytest.raises(httpx.HTTPStatusError):
         await forward_webhook(
             {
                 "connection_id": str(conn.id),

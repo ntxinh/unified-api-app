@@ -26,8 +26,10 @@ async def handle_refresh_token(cmd: RefreshTokenCommand, deps: Deps) -> Connecti
     try:
         await refresh_connection_tokens(deps, connection)
         log.info("token_force_refreshed", connection_id=str(cmd.connection_id))
-    except Exception:
-        log.warning("token_force_refresh_failed", connection_id=str(cmd.connection_id), exc_info=True)
+    except Exception as exc:
+        log.warning(
+            "token_force_refresh_failed", connection_id=str(cmd.connection_id), exc_info=True
+        )
         await deps.session.rollback()
-        raise HTTPException(status_code=502, detail="Provider refresh failed")
+        raise HTTPException(status_code=502, detail="Provider refresh failed") from exc
     return connection
