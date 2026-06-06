@@ -3,8 +3,19 @@ import hashlib
 import hmac
 import time
 
+import pytest
+
+import app.shared.messaging.factory as _mq_factory
 from app.shared.messaging.factory import get_memory_queue
 from tests.features.connections.helpers import make_connection
+
+
+@pytest.fixture(autouse=True)
+def reset_memory_queue():
+    _mq_factory._memory_queue = None
+    yield
+    _mq_factory._memory_queue = None
+
 
 URL_PATH = "/v1/webhooks/hubspot"
 
