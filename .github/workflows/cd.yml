@@ -1,0 +1,42 @@
+name: CD
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.ACR_LOGIN_SERVER }}/unified-api:${{ github.sha }}
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.14"
+      - name: Run migrations
+        run: |
+          uv sync
+          uv run alembic upgrade head
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          ENCRYPTION_KEY: unused-for-migrations-but-required-by-settings
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Deploy API app
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: unified-api
+          images: ${{ secrets.ACR_LOGIN_SERVER }}/unified-api:${{ github.sha }}
+      - name: Deploy worker app
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: unified-api-worker
+          images: ${{ secrets.ACR_LOGIN_SERVER }}/unified-api:${{ github.sha }}
