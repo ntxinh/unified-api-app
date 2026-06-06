@@ -12,6 +12,7 @@ def create_v1_router() -> APIRouter:
     from app.features.connections.refresh_token.endpoint import router as refresh_router
     from app.features.connections.delete_connection.endpoint import router as delete_router
     from app.features.connections.list_connections.endpoint import router as list_router
+    from app.features.webhooks.receive.endpoint import router as webhooks_router
 
     router = APIRouter(prefix="/v1")
     router.include_router(register_app_router)
@@ -22,6 +23,7 @@ def create_v1_router() -> APIRouter:
     router.include_router(refresh_router)
     router.include_router(delete_router)
     router.include_router(list_router)
+    router.include_router(webhooks_router)
     return router
 
 
