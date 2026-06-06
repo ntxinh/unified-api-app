@@ -2,9 +2,9 @@ import respx
 from httpx import Response
 from sqlalchemy import select
 
-from app.shared.providers.hubspot import TOKEN_INFO_URL, TOKEN_URL
 from app.models import Connection
 from app.shared.config import get_settings
+from app.shared.providers.hubspot import TOKEN_INFO_URL, TOKEN_URL
 from app.shared.state import sign_state
 
 PAYLOAD = {
