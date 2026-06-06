@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Connection Failed</title></head>
+<body>
+  <p>Connection failed: {{ error }}. You can close this window.</p>
+  <script>
+    const allowedOrigins = {{ allowed_origins | tojson }};
+    if (window.opener && !window.opener.closed) {
+      allowedOrigins.forEach(origin => {
+        window.opener.postMessage({ type: 'OAUTH_ERROR', error: "{{ error }}" }, origin);
+      });
+    }
+    setTimeout(() => window.close(), 5000);
+  </script>
+</body>
+</html>

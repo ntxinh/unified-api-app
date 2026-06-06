@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Connection Successful</title></head>
+<body>
+  <p>{{ provider }} connected successfully! This window will close in 5 seconds.</p>
+  <script>
+    const connectionId = "{{ connection_id }}";
+    const allowedOrigins = {{ allowed_origins | tojson }};
+    if (window.opener && !window.opener.closed) {
+      allowedOrigins.forEach(origin => {
+        window.opener.postMessage(
+          { type: 'OAUTH_SUCCESS', connection_id: connectionId }, origin
+        );
+      });
+    }
+    setTimeout(() => window.close(), 5000);
+  </script>
+</body>
+</html>
