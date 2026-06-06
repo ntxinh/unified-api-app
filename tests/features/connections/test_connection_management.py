@@ -42,3 +42,36 @@ async def test_list_connections_for_external_user(client, session):
     assert len(body["connections"]) == 1
     assert body["connections"][0]["connection_id"] == str(conn.id)
     assert "access_token" not in body["connections"][0]
+
+
+async def test_delete_other_apps_connection_gets_404(client, session):
+    from app.models import App
+
+    _, _, conn = await make_connection(session)
+    other = App(
+        name="B", provider="hubspot", client_id="x", client_secret="y",
+        scopes=["s"], api_key="key-2",
+    )
+    session.add(other)
+    await session.commit()
+    resp = await client.delete(
+        f"/v1/connections/{conn.id}", headers={"X-Api-Key": "key-2"}
+    )
+    assert resp.status_code == 404
+
+
+async def test_list_connections_returns_empty_for_other_app(client, session):
+    from app.models import App
+
+    await make_connection(session)  # creates user-1 under key-1
+    other = App(
+        name="B", provider="hubspot", client_id="x", client_secret="y",
+        scopes=["s"], api_key="key-2",
+    )
+    session.add(other)
+    await session.commit()
+    resp = await client.get(
+        "/v1/external_users/user-1/connections", headers={"X-Api-Key": "key-2"}
+    )
+    assert resp.status_code == 200
+    assert resp.json()["connections"] == []
