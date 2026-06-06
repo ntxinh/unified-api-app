@@ -13,3 +13,6 @@ class ServiceBusPublisher:
         sender = self._client.get_queue_sender(self._queue_name)
         async with sender:
             await sender.send_messages(ServiceBusMessage(json.dumps(message)))
+
+    async def close(self) -> None:
+        await self._client.close()
