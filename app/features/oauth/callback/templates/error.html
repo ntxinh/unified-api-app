@@ -7,7 +7,7 @@
     const allowedOrigins = {{ allowed_origins | tojson }};
     if (window.opener && !window.opener.closed) {
       allowedOrigins.forEach(origin => {
-        window.opener.postMessage({ type: 'OAUTH_ERROR', error: "{{ error }}" }, origin);
+        window.opener.postMessage({ type: 'OAUTH_ERROR', error: {{ error | tojson }} }, origin);
       });
     }
     setTimeout(() => window.close(), 5000);
