@@ -5,13 +5,15 @@ from app.shared.config import get_settings
 from app.shared.encryption import TokenEncryption
 
 
-async def make_connection(session, *, expires_in_seconds=3600, refresh_token="rt-1"):
+async def make_connection(
+    session, *, expires_in_seconds=3600, refresh_token="rt-1", api_key="key-1"
+):
     crypto = TokenEncryption(get_settings().encryption_key)
     app = App(
         name="A", provider="hubspot",
         client_id=crypto.encrypt("hs-client-id"),
         client_secret=crypto.encrypt("hs-client-secret"),
-        scopes=["s"], api_key="key-1",
+        scopes=["s"], api_key=api_key,
         webhook_url="https://client.example.com/hooks",
     )
     session.add(app)

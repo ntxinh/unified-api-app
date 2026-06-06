@@ -2,11 +2,14 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+import structlog
 from fastapi import HTTPException
 
 from app.models import App, Connection
 from app.shared.mediator import Deps, handles
 from app.shared.providers import get_provider
+
+log = structlog.get_logger()
 
 REFRESH_WINDOW = timedelta(minutes=5)
 
@@ -58,6 +61,6 @@ async def handle_get_token(query: GetTokenQuery, deps: Deps) -> Connection:
         try:
             await refresh_connection_tokens(deps, connection)
         except Exception:
-            # Refresh failed: return current tokens; client handles expiry.
+            log.warning("token_refresh_failed", connection_id=str(connection.id), exc_info=True)
             await deps.session.rollback()
     return connection
